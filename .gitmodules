@@ -1,0 +1,9 @@
+# Add each application repository with:
+#   git submodule add -b main <url> <path>
+#   git config -f .gitmodules submodule.<path>.ignore all
+#
+# Every active entry must define:
+#   path = <path>
+#   url = <url>
+#   branch = main
+#   ignore = all
