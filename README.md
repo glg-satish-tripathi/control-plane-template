@@ -1,6 +1,6 @@
 # Control-plane template
 
-This repository is a generic starting point for a project-local agent control plane. It is based on the useful parts of the ACP template, but it does not bundle a delivery workflow. Install and use Loopcraft separately for research, planning, task approval, implementation, verification, and handoff.
+This repository is a generic starting point for a project-local agent control plane. It is based on the useful parts of the ACP template, but it does not bundle a delivery workflow. Install Loopcraft separately for substantive investigations and adaptive delivery. It selects Quick, Standard, or Deep based on the work; simple questions do not need workflow artifacts.
 
 ## What this repository owns
 

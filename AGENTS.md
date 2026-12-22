@@ -4,7 +4,8 @@ This repository is a generic control plane for AI coding agents. It holds agent 
 
 ## Workflow
 
-- Use the separately installed Loopcraft workflow for research, planning, task approval, implementation, verification, and handoff.
+- Use separately installed Loopcraft for substantive investigations and delivery work; let it select Quick, Standard, or Deep. Answer simple questions directly. Respect explicit research-only or plan-only requests.
+- If Loopcraft is unavailable, say so and follow the user request and repository guardrails; do not invent its workflow.
 - Do not add a second planning or handoff workflow to this repository.
 - Keep Loopcraft work artifacts under `specs/` in the repository that owns the work.
 - Do not treat an instruction as proof. Run the required check and report its result.
