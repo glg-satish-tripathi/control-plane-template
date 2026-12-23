@@ -1,260 +1,70 @@
-# Creating a control plane
+# Create a control plane with cpt
 
-This guide explains how to create a project-specific control plane from this template and add it to a parent repository such as `spacelift-test`.
+Run `cpt` once to create a project folder in an existing Git repository. It installs the shared Pi Durable command and enables automatic checkpoints in the new plane. For a plane that already has the Durable extension, go straight to [Start Pi](#start-pi).
 
-The template provides the control-plane foundation. Loopcraft remains a separate installation and owns research, planning, task approval, implementation, verification, and handoff.
+## Create the plane
 
-## Resulting structure
-
-A control-plane repository normally looks like this:
-
-```text
-control-plane-example/
-├── AGENTS.md
-├── README.md
-├── .pi/
-│   ├── settings.json
-│   └── skills/
-├── conventions/
-├── guardrails/
-├── scripts/
-└── templates/
-```
-
-A parent repository can contain the control plane as a submodule:
-
-```text
-spacelift-test/
-├── control-plane-example/
-├── .gitmodules
-└── other-repositories/
-```
-
-## Prerequisites
-
-Install and configure:
-
-- Git.
-- Node.js if the project uses Node-based checks.
-- Pi.
-- Loopcraft.
-- Access to the GitHub repositories that will become submodules.
-
-Do not place AWS credentials, tokens, `.env` files, or private configuration in the control plane.
-
-## Create a new control plane from this template
-
-Do not copy the template's `.git` directory into the new repository.
-
-From the workspace that contains this template:
+Use Node.js 24.13 or later with npm. From the workspace directory containing `control-plane-template/`, choose a fresh folder name:
 
 ```bash
-cd /path/to/workspace
-rsync -a --exclude='.git' control-plane-template/ control-plane-example/
-cd control-plane-example
-git init -b main
+./control-plane-template/scripts/cpt incident-triage --dry-run
+./control-plane-template/scripts/cpt incident-triage
 ```
 
-Replace `control-plane-example` with the intended repository name.
+The dry run prints the destination, parent repository, and Durable package path. A bare name such as `incident-triage` uses the sibling `spacelift-test` repository if it exists. Otherwise, `cpt` prompts for a parent repository. To choose one explicitly, pass a destination such as `./my-repo/incident-triage`.
 
-Review and customize:
+During creation, `cpt`:
 
-```text
-AGENTS.md
-README.md
-.pi/settings.json
-.pi/skills/
-conventions/
-guardrails/
-templates/
-```
+1. Runs `npm install` followed by `npm link` in **`control-plane-template/optional/durable/`**. The link makes `cpd` available to planes using the same Node installation. If npm fails here, fix the error and rerun the creation command.
+2. Copies the base files from the template’s committed revision into the destination. Commit base-template edits locally before generating a plane that needs them.
+3. Sets the project titles in `AGENTS.md` and `README.md`, installs `.pi/extensions/control-plane-durable.ts` from the template checkout, and runs `scripts/is-it-ready.bash`.
 
-Keep the template generic. Add AWS, OpenTofu, company, or application-specific rules only to the project-specific control plane.
+## Start Pi
 
-## Validate the new control plane
-
-Run:
+From the workspace, enter the destination printed by `cpt` and start a fresh Pi session:
 
 ```bash
-scripts/is-it-ready.bash
-```
-
-Fix every failure before continuing. Review every warning.
-
-Start Pi from the control-plane root:
-
-```bash
+cd spacelift-test/incident-triage
 pi
 ```
 
-Trust the project when Pi asks. Run `/reload` after changing `AGENTS.md`, `.pi/settings.json`, or a skill.
+Trust the project when Pi asks. Use Pi’s configured provider and model, and enter your task directly at the Pi prompt. **Checkpointing is on by default.** If Pi was already open when the extension was added, enter `/reload` in that session.
 
-## Add project-specific skills
+Customize the project scope in `AGENTS.md` and add the skills or MCP configuration the project needs. Run `scripts/is-it-ready.bash` from the plane root after customization. Install Loopcraft separately if you use its workflow.
 
-Create a skill directory with a `SKILL.md` file:
+## Continue a task with fresh context
+
+After a turn settles with new activity, the extension makes one additional request to your current Pi model for a short briefing. It saves the briefing in `.cpd/checkpoints/<session-id>/checkpoint.sqlite` inside the plane. The briefing records the goal, findings, relevant files, verification, pending decisions, and next action. Pi retains the original transcript for checking evidence and approvals.
+
+At **50% context usage or higher**, interactive Pi offers to continue in a fresh session after a checkpoint succeeds. You can keep working, or enter this command **at the Pi prompt**:
 
 ```text
-.pi/skills/<skill-name>/SKILL.md
+/cpd-continue
 ```
 
-Use the following frontmatter:
+- **During a task**, the command opens a fresh session with the briefing. Review it and continue the conversation. You can do this before the 50% reminder.
+- **In a new, empty session**, the picker shows each task’s title, local save time, and a short progress preview when available. Highlight the task and press Enter to continue it. Press Escape to start unrelated work.
 
-```markdown
----
-name: <skill-name>
-description: "Describe what the skill does and when to use it."
----
-```
+Routine continuation needs no run ID or manual handoff file. For Loopcraft delivery work, `work.md` still holds the agreed scope, approvals, and verification. Check the original approval before resuming an action that requires it.
 
-Use `/skill:<skill-name>` to load the skill explicitly.
+## Run a separate investigation from the shell
 
-Put permanent rules in `AGENTS.md`, detailed procedures in skills, and repeated mechanical checks in scripts. Do not use a skill when a test or validation script can enforce the rule more reliably.
-
-## Add application repositories as submodules
-
-Run these commands from the control-plane repository root:
+For a standalone read-only investigation, use the linked CLI **from the plane root in your terminal**:
 
 ```bash
-git submodule add -b main <repository-url> <directory-name>
-git config -f .gitmodules submodule.<directory-name>.ignore all
+cpd start "Which readiness checks does this plane run?"
+cpd status
 ```
 
-Use the repository's actual default branch when it is not `main`.
+Use `cpd resume` for an interrupted CLI investigation. Interactive Pi sessions use `/cpd-continue` for checkpoint recovery.
 
-For example:
+## Restore the shared command
+
+If `command -v cpd` returns nothing on another machine or after switching Node versions, run this **from the workspace directory containing the template checkout**:
 
 ```bash
-git submodule add -b master \
-  https://github.com/glg/aws-infrastructure.git \
-  aws-infrastructure
-
-git config -f .gitmodules \
-  submodule.aws-infrastructure.ignore all
+(cd control-plane-template/optional/durable && npm install && npm link)
+command -v cpd
 ```
 
-Check the result:
-
-```bash
-git submodule status
-git config -f .gitmodules --list
-```
-
-Every active entry should define:
-
-```ini
-path = <path>
-url = <url>
-branch = <branch>
-ignore = all
-```
-
-Do not add nested submodules.
-
-## Add the control plane to a parent repository
-
-The new control-plane repository must have its own first commit and remote before it can become a submodule of a parent repository.
-
-Inside the new control-plane repository:
-
-```bash
-git add -A
-git diff --cached --check
-git diff --cached --stat
-git commit -m "Initial control-plane repository"
-git remote add origin git@github.com:ORG/control-plane-example.git
-git push -u origin main
-```
-
-Create the parent repository submodule from the parent repository root:
-
-```bash
-cd /path/to/spacelift-test
-git submodule add -b main \
-  git@github.com:ORG/control-plane-example.git \
-  control-plane-example
-git config -f .gitmodules \
-  submodule.control-plane-example.ignore all
-```
-
-Review only the intended parent changes:
-
-```bash
-git status --short control-plane-example .gitmodules
-git diff --cached --submodule=short
-```
-
-Commit the parent repository's submodule pointer:
-
-```bash
-git add .gitmodules control-plane-example
-git commit -m "Add control-plane-example submodule"
-git push
-```
-
-Do not use `git add -A` in a parent repository when it contains unrelated working-tree changes. Stage the intended paths explicitly.
-
-## Clone and initialize the parent repository
-
-Clone the parent repository recursively:
-
-```bash
-git clone --recurse-submodules \
-  git@github.com:ORG/spacelift-test.git
-```
-
-If the parent repository is already cloned:
-
-```bash
-git submodule update --init --recursive
-```
-
-Start Pi from the control-plane directory when you want its project settings and skills:
-
-```bash
-cd spacelift-test/control-plane-example
-pi
-```
-
-## Update submodules
-
-From the control-plane root, inspect the submodules:
-
-```bash
-git submodule foreach --recursive 'git status --short --branch'
-```
-
-Update clean submodules with the supplied script:
-
-```bash
-scripts/update-submodules.bash
-```
-
-The script checks out each configured branch and performs a fast-forward-only pull. It skips dirty working trees and never commits or pushes.
-
-## Git safety rules
-
-- The agent does not commit, push, tag, merge, or delete remote refs.
-- The user reviews and owns Git operations.
-- Never commit secrets, credentials, private data, or `.env` files.
-- Review `git status --short` before and after each operation.
-- Never commit a submodule pointer update without reviewing the target commit.
-- Keep control-plane changes separate from application repository changes.
-
-## Final checks
-
-Before reporting the control plane as ready:
-
-```bash
-scripts/is-it-ready.bash
-git diff --check
-git submodule status
-```
-
-Confirm that:
-
-- Pi starts from the intended control-plane root.
-- The project is trusted.
-- Skills appear in Pi startup diagnostics.
-- `/skill:<name>` loads each project-specific skill.
-- All submodule working trees are clean or intentionally changed.
-- No unrelated files are staged.
+Return to your plane and start Pi, or enter `/reload` in the open Pi session.

@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# Create a project from the committed control-plane template.
+set -euo pipefail
+unset CDPATH
+
+usage() {
+  printf 'Usage: cpt [create] NAME_OR_PATH [--dry-run]\n'
+  printf 'A name uses spacelift-test beside the template, or prompts for a parent repository.\n'
+}
+
+fail() {
+  printf 'cpt: %s\n' "$*" >&2
+  exit 1
+}
+
+if [[ ${1:-} == create ]]; then
+  shift
+fi
+
+dry_run=false
+unset target
+while (($#)); do
+  case "$1" in
+    -h|--help) usage; exit 0 ;;
+    --dry-run) dry_run=true ;;
+    --) shift; break ;;
+    -*) usage >&2; exit 2 ;;
+    *) [[ -z ${target+x} ]] || { usage >&2; exit 2; }; target=$1 ;;
+  esac
+  shift
+done
+if (($# == 1)) && [[ -z ${target+x} ]]; then
+  target=$1
+  shift
+fi
+[[ $# == 0 && -n ${target:-} ]] || { usage >&2; exit 2; }
+
+script=${BASH_SOURCE[0]}
+while [[ -L $script ]]; do
+  link=$(readlink "$script")
+  if [[ $link == /* ]]; then script=$link; else script=$(dirname "$script")/$link; fi
+done
+template=$(cd -P -- "$(dirname "$script")/.." && pwd -P)
+
+if [[ $target != */* ]]; then
+  workspace=$(dirname "$template")
+  repository=$workspace/spacelift-test
+  if [[ ! -d $repository ]]; then
+    printf 'Parent repository (name beside the template, or path): ' >&2
+    IFS= read -r repository && [[ -n $repository ]] ||
+      fail "Enter an existing repository or pass an explicit destination path."
+    case "$repository" in
+      .|..|*/*) ;;
+      *) repository=$workspace/$repository ;;
+    esac
+  fi
+  git -C "$repository" rev-parse --show-toplevel >/dev/null 2>&1 ||
+    fail "Expected an existing Git working tree at $repository."
+  target=$repository/$target
+fi
+
+[[ $target == /* ]] || target=$PWD/$target
+parent=$(dirname "$target")
+name=$(basename "$target")
+[[ -d $parent ]] || fail "Parent directory does not exist: $parent"
+parent=$(cd -P -- "$parent" && pwd -P)
+destination=${parent%/}/$name
+[[ ! -e $destination && ! -L $destination ]] || fail "Destination already exists: $destination"
+[[ $destination != "$template"/* ]] || fail 'Choose a destination outside the template checkout.'
+
+revision=$(git -C "$template" rev-parse --verify HEAD)
+repository_root=$(git -C "$parent" rev-parse --show-toplevel 2>/dev/null) ||
+  fail "Choose a destination inside an existing Git working tree."
+printf 'Create folder: %s\n' "$destination"
+printf 'Use existing repository: %s\n' "$repository_root"
+printf 'Install and link shared cpd from: %s\n' "$template/optional/durable"
+if [[ $dry_run == true ]]; then exit 0; fi
+
+# Provision the shared host before creating the plane so npm failures are retryable.
+node -e 'const [major,minor] = process.versions.node.split(".").map(Number); process.exit(major > 24 || (major === 24 && minor >= 13) ? 0 : 1)' ||
+  fail 'Durable requires Node.js 24.13 or newer.'
+(cd "$template/optional/durable" && npm install && npm link)
+
+mkdir "$destination"
+trap 'if (( $? != 0 )); then printf "Creation stopped. Inspect the partial project at %s.\n" "$destination" >&2; fi' EXIT
+git -C "$template" archive "$revision" | tar --exclude=scripts/cpt --exclude=scripts/cpd --exclude=optional/durable -xf - -C "$destination"
+cd -- "$destination"
+mkdir -p .pi/extensions
+cp "$template/.pi/extensions/control-plane-durable.ts" .pi/extensions/
+
+for file in AGENTS.md README.md; do
+  IFS= read -r heading < "$file"
+  [[ $heading == '# '* ]] || fail "Expected a title in $file"
+  updated=$(mktemp "./.cpt-title.XXXXXX")
+  { printf '# %s\n' "$name"; tail -n +2 "$file"; } > "$updated"
+  cat "$updated" > "$file"
+  rm "$updated"
+done
+
+scripts/is-it-ready.bash
+printf 'Start a fresh Pi session:\n  cd %q && pi\n' "$destination"

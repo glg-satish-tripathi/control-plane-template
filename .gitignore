@@ -1,6 +1,7 @@
 .DS_Store
 .pi/npm/
 .pi/git/
+/.cpd/
 .env
 .env.*
 !.env.example

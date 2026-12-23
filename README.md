@@ -21,13 +21,28 @@ This repository is a generic starting point for a project-local agent control pl
 
 ## Start
 
-1. Copy this template into a new control-plane repository.
+1. Create a plane in an existing repository with `cpt`. Follow the [creation guide](creating-a-control-plane.md).
 2. Start Pi from the control-plane repository root.
 3. Trust the project when Pi asks.
 4. Review `AGENTS.md` and customize the project scope.
 5. Run `scripts/is-it-ready.bash`.
 6. Run `/reload` after changing project instructions or skills.
 7. Install Loopcraft separately if it is not already available.
+
+## Pi Durable checkpoints
+
+Start `pi` in the plane root, trust the project when prompted, and enter your task. Checkpointing is enabled by default. During plane creation, `cpt` runs `npm install` and `npm link` in the template's `optional/durable/` directory. The plane's Pi extension loads that shared installation.
+
+After each completed turn with new activity, the extension makes one additional request to your selected Pi model. It updates a short briefing with the task, findings, relevant files, verification results, pending decisions, and next action. Each session saves its latest briefing to `.cpd/checkpoints/<session-id>/checkpoint.sqlite` inside the plane. If Pi closes mid-turn, you can recover through the last successful save.
+
+**Continue inside Pi** by entering `/cpd-continue` at the Pi prompt.
+
+- **During a task**, the command opens a fresh session with the briefing. At 50% context usage, Pi reminds you that you can switch. You can switch earlier or keep working. The original transcript remains available to check evidence and approvals.
+- **When returning later**, open an empty Pi session in the same plane and enter the command. The picker shows the task title, local save time, and a progress preview when available. Select the work you want to continue.
+
+**Run a standalone investigation** from the shell with `cpd start "Which readiness checks does this plane run?"`. Use `cpd status` to list investigation runs and `cpd resume` to continue an interrupted one.
+
+For installation and recovery steps, see the [creation guide](creating-a-control-plane.md).
 
 ## Add a submodule
 
