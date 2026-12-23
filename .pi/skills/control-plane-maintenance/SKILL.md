@@ -1,5 +1,5 @@
 ---
-name: acp-control-plane
+name: control-plane-maintenance
 description: "Maintain the agent control plane itself. Use before changing AGENTS.md, Pi settings, skills, scripts, conventions, guardrails, or templates."
 license: MIT
 ---

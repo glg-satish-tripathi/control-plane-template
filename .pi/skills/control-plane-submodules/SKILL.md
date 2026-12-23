@@ -1,11 +1,11 @@
 ---
-name: acp-submodule-workflow
-description: "Operate this ACP super-repo's Git submodule workflow. USE WHEN: cloning, initializing, adding, updating, or troubleshooting submodules."
+name: control-plane-submodules
+description: "Operate this control-plane super-repo's Git submodule workflow. USE WHEN: cloning, initializing, adding, updating, or troubleshooting submodules."
 ---
 
 # Submodule Workflow
 
-This repository is an ACP super-repo. It holds instructions, configuration, and Pi resources. All application code lives in Git submodules.
+This repository is an control-plane super-repo. It holds instructions, configuration, and Pi resources. All application code lives in Git submodules.
 
 ## How it works
 
@@ -27,7 +27,7 @@ This repository is an ACP super-repo. It holds instructions, configuration, and 
 - Default branch: `main`. Override per submodule only when needed.
 - `branch` in `.gitmodules` is the default tracking branch for `git submodule update --remote`. It is not an expectation about the checked-out branch. The user controls that branch.
 - `ignore = all` must be set in `.gitmodules` for every submodule.
-- Do not add `acp-role` or other role metadata in this template.
+- Do not add role metadata in this template.
 - Do not add nested submodules.
 - Use the remote URL pattern that your host or organization uses, for example `git@github.com:ORG/REPO.git`.
 

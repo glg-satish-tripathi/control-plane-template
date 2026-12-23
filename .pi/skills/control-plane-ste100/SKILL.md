@@ -1,6 +1,6 @@
 ---
-name: acp-ste100
-description: "Default writing standard for all agent-authored text in an ACP repository: documentation, user replies, user feedback, code comments, and pull request text. Use STE-flavored mode for explanatory prose and strict mode for procedures. Do not rewrite verbatim user text, code, identifiers, paths, or command syntax. The user can override this standard for a request or thread."
+name: control-plane-ste100
+description: "Default writing standard for all agent-authored text in a control-plane repository: documentation, user replies, user feedback, code comments, and pull request text. Use STE-flavored mode for explanatory prose and strict mode for procedures. Do not rewrite verbatim user text, code, identifiers, paths, or command syntax. The user can override this standard for a request or thread."
 license: MIT
 compatibility: "Python 3 is required only for the optional structural linter."
 metadata:
@@ -10,15 +10,15 @@ metadata:
 
 # Simplified Technical English (ASD-STE100)
 
-## ACP default
+## control-plane default
 
-Apply this project-local adaptation to all agent-authored text in an ACP repository. This includes documentation, user replies, user feedback, code comments, commit-message drafts, and pull request titles or descriptions.
+Apply this project-local adaptation to all agent-authored text in a control-plane repository. This includes documentation, user replies, user feedback, code comments, commit-message drafts, and pull request titles or descriptions.
 
 Use strict mode for procedures, instructions, error messages, tool descriptions, and safety text. Use STE-flavored mode for explanatory prose, replies, and documentation.
 
 Do not rewrite verbatim user text, code, identifiers, paths, or command syntax. Preserve quoted user answers. Apply the standard only to text that the agent writes or changes.
 
-The user can override this standard for a request or thread. Explicit invocation remains available through `/skill:acp-ste100`.
+The user can override this standard for a request or thread. Explicit invocation remains available through `/skill:control-plane-ste100`.
 
 Resolve supporting paths from this skill directory. For example, run `python3 <skill-directory>/scripts/ste-lint.py --selftest`. The linter reports structural patterns. It does not prove that a rewrite preserves meaning or satisfies the official ASD standard.
 
