@@ -49,7 +49,7 @@ Do not copy the template's `.git` directory into the new repository.
 From the workspace that contains this template:
 
 ```bash
-cd /path/to/acp-infra
+cd /path/to/workspace
 rsync -a --exclude='.git' control-plane-template/ control-plane-example/
 cd control-plane-example
 git init -b main

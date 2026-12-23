@@ -67,9 +67,9 @@ required_files=(
   .pi/settings.json
   .pi/focus-mode.json
   .pi/questions.json
-  .pi/skills/acp-control-plane/SKILL.md
-  .pi/skills/acp-submodule-workflow/SKILL.md
-  .pi/skills/acp-ste100/SKILL.md
+  .pi/skills/control-plane-maintenance/SKILL.md
+  .pi/skills/control-plane-submodules/SKILL.md
+  .pi/skills/control-plane-ste100/SKILL.md
   scripts/is-it-ready.bash
   scripts/update-submodules.bash
   templates/README.md
@@ -119,7 +119,7 @@ else
 fi
 
 printf '%s\n' '== Skills'
-required_skills=(acp-control-plane acp-submodule-workflow acp-ste100)
+required_skills=(control-plane-maintenance control-plane-submodules control-plane-ste100)
 for skill in "${required_skills[@]}"; do
   if [[ -f "$root/.pi/skills/$skill/SKILL.md" ]]; then
     report ok "skill $skill present"

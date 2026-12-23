@@ -1,6 +1,6 @@
 # Control-plane template
 
-This repository is a generic starting point for a project-local agent control plane. It is based on the useful parts of the ACP template, but it does not bundle a delivery workflow. Install Loopcraft separately for substantive investigations and adaptive delivery. Investigations use Quick or Standard and end with findings; Deep is for delivery needing substantial design or coordination. Simple questions do not need workflow artifacts.
+This repository is a generic starting point for a project-local agent control plane. It is based on the generic control-plane foundation, but it does not bundle a delivery workflow. Install Loopcraft separately for substantive investigations and adaptive delivery. Investigations use Quick or Standard and end with findings; Deep is for delivery needing substantial design or coordination. Simple questions do not need workflow artifacts.
 
 ## What this repository owns
 
@@ -60,7 +60,7 @@ A skill is a directory containing `SKILL.md`:
 .pi/skills/<skill-name>/SKILL.md
 ```
 
-Use the `acp-` prefix for skills maintained by this control plane. Keep project-specific skills separate from generic control-plane skills when that distinction helps maintenance.
+Use the `control-plane-` prefix for skills maintained by this control plane. Keep project-specific skills separate from generic control-plane skills when that distinction helps maintenance.
 
 Pi advertises skill names and descriptions at startup. It loads the full skill instructions only when the task calls for them. Use `/skill:<name>` when you need to force a skill.
 

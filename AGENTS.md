@@ -45,15 +45,15 @@ This repository is a generic control plane for AI coding agents. It holds agent 
 - Project settings are stored in `.pi/settings.json`.
 - Run `/reload` after changing `AGENTS.md`, `.pi/settings.json`, or a skill.
 - Skills owned by this control plane live under `.pi/skills/<name>/SKILL.md`.
-- Control-plane-owned skills use the `acp-` prefix. Domain or project skills may use another name when they are clearly project-owned.
+- Control-plane-owned skills use the `control-plane-` prefix. Domain or project skills may use another name when they are clearly project-owned.
 
 ## Skill routing
 
 Load the matching skill before specialized work:
 
-- `acp-control-plane` before changing this control plane.
-- `acp-submodule-workflow` before adding, initializing, updating, or troubleshooting submodules.
-- `acp-ste100` before writing agent-authored repository text when the project adopts that standard.
+- `control-plane-maintenance` before changing this control plane.
+- `control-plane-submodules` before adding, initializing, updating, or troubleshooting submodules.
+- `control-plane-ste100` before writing agent-authored repository text when the project adopts that standard.
 
 Add a project-specific routing rule here when you add a new skill. Keep detailed procedures in the skill, not in this file.
 
