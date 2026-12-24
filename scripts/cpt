@@ -73,20 +73,26 @@ repository_root=$(git -C "$parent" rev-parse --show-toplevel 2>/dev/null) ||
   fail "Choose a destination inside an existing Git working tree."
 printf 'Create folder: %s\n' "$destination"
 printf 'Use existing repository: %s\n' "$repository_root"
-printf 'Install and link shared cpd from: %s\n' "$template/optional/durable"
+printf 'Install shared Durable dependencies in: %s\n' "$template/optional/durable"
 if [[ $dry_run == true ]]; then exit 0; fi
 
 # Provision the shared host before creating the plane so npm failures are retryable.
 node -e 'const [major,minor] = process.versions.node.split(".").map(Number); process.exit(major > 24 || (major === 24 && minor >= 13) ? 0 : 1)' ||
   fail 'Durable requires Node.js 24.13 or newer.'
-(cd "$template/optional/durable" && npm install && npm link)
+(cd "$template/optional/durable" && npm install)
 
 mkdir "$destination"
 trap 'if (( $? != 0 )); then printf "Creation stopped. Inspect the partial project at %s.\n" "$destination" >&2; fi' EXIT
-git -C "$template" archive "$revision" | tar --exclude=scripts/cpt --exclude=scripts/cpd --exclude=optional/durable -xf - -C "$destination"
+extension=.pi/extensions/control-plane-durable.ts
+git -C "$template" archive "$revision" | tar --exclude=scripts/cpt --exclude=scripts/cpd --exclude=optional/durable --exclude="$extension" -xf - -C "$destination"
 cd -- "$destination"
 mkdir -p .pi/extensions
-cp "$template/.pi/extensions/control-plane-durable.ts" .pi/extensions/
+node -e '
+  const { symlinkSync } = require("node:fs");
+  const { dirname, relative, resolve } = require("node:path");
+  const [source, target] = process.argv.slice(1);
+  symlinkSync(relative(dirname(resolve(target)), source), target);
+' "$template/$extension" "$extension"
 
 for file in AGENTS.md README.md; do
   IFS= read -r heading < "$file"

@@ -4,17 +4,22 @@ The shared host provides Pi session checkpoints and a CLI for read-only investig
 
 ## Install
 
-The template’s `cpt` script runs these commands here automatically. To set up an existing checkout by hand, use Node.js 24.13 or later and run from this package directory:
+The template’s `cpt` script installs the shared dependencies here automatically. To set up an existing checkout by hand, use Node.js 24.13 or later and run from this package directory:
 
 ```bash
 npm install
+```
+
+Pi follows the plane’s extension symlink to the template and loads this package directly. Start Pi in the plane, or run `/reload` after installing the extension. After each settled turn the extension uses the current Pi model to summarize recent activity and commits the briefing under `.cpd/checkpoints/<session-id>/checkpoint.sqlite`. At 50% context, or whenever you want a fresh session, use `/cpd-continue`. Reopening an empty Pi session lets you select a saved briefing. Existing Pi transcripts remain available for original evidence.
+
+## Optional shell CLI
+
+To expose `cpd` on PATH, run these commands once in this package directory:
+
+```bash
 npm link
 cpd --help
 ```
-
-The project extension discovers the linked host through PATH. Start Pi in the plane, or run `/reload` after installing the extension. After each settled turn the extension uses the current Pi model to summarize recent activity and commits the briefing under `.cpd/checkpoints/<session-id>/checkpoint.sqlite`. At 50% context, or whenever you want a fresh session, use `/cpd-continue`. Reopening an empty Pi session lets you select a saved briefing. Existing Pi transcripts remain available for original evidence.
-
-## Run
 
 Start in a plane containing `AGENTS.md` and `.pi/settings.json`. `cpd` uses Pi's saved provider, model, and credentials. If you have already signed in and selected a default model in Pi, run the commands below. For first-time setup, use `/login` for a subscription provider and `/model` to select your default in Pi. Each run remembers its provider and model when resumed.
 

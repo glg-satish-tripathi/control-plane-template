@@ -1,13 +1,10 @@
-// Resolve the shared installation linked by cpt for this Node environment.
-import { existsSync, realpathSync } from 'node:fs';
-import { delimiter, dirname, join } from 'node:path';
+// Generated planes point to this file in the template checkout.
+import { realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import type { ExtensionAPI } from '@earendil-works/pi-coding-agent';
 
 export default function (pi: ExtensionAPI) {
-  const bin = (process.env.PATH ?? '').split(delimiter).filter(Boolean)
-    .map(dir => join(dir, 'cpd')).find(path => existsSync(path));
-  if (!bin) throw Error('cpd is missing from PATH. Run npm install and npm link in the template’s optional/durable directory.');
-  const file = join(dirname(realpathSync(bin)), '../src/pi-extension.mjs');
-  createRequire(realpathSync(bin))(file).registerCheckpoints(pi);
+  const requireFromTemplate = createRequire(realpathSync(fileURLToPath(import.meta.url)));
+  requireFromTemplate('../../optional/durable/src/pi-extension.mjs').registerCheckpoints(pi);
 }

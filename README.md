@@ -31,7 +31,7 @@ This repository is a generic starting point for a project-local agent control pl
 
 ## Pi Durable checkpoints
 
-Start `pi` in the plane root, trust the project when prompted, and enter your task. Checkpointing is enabled by default. During plane creation, `cpt` runs `npm install` and `npm link` in the template's `optional/durable/` directory. The plane's Pi extension loads that shared installation.
+Start `pi` in the plane root, trust the project when prompted, and enter your task. Checkpointing is enabled by default. During plane creation, `cpt` runs `npm install` in the template's `optional/durable/` directory. Pi loads the shared extension through a relative symlink in the plane’s `.pi/extensions/` directory.
 
 After each completed turn with new activity, the extension makes one additional request to your selected Pi model. It updates a short briefing with the task, findings, relevant files, verification results, pending decisions, and next action. Each session saves its latest briefing to `.cpd/checkpoints/<session-id>/checkpoint.sqlite` inside the plane. If Pi closes mid-turn, you can recover through the last successful save.
 
@@ -40,9 +40,9 @@ After each completed turn with new activity, the extension makes one additional 
 - **During a task**, the command opens a fresh session with the briefing. At 50% context usage, Pi reminds you that you can switch. You can switch earlier or keep working. The original transcript remains available to check evidence and approvals.
 - **When returning later**, open an empty Pi session in the same plane and enter the command. The picker shows the task title, local save time, and a progress preview when available. Select the work you want to continue.
 
-**Run a standalone investigation** from the shell with `cpd start "Which readiness checks does this plane run?"`. Use `cpd status` to list investigation runs and `cpd resume` to continue an interrupted one.
+**Optional shell CLI.** To enable the `cpd` command, run `npm link` from the template’s `optional/durable/` directory. Then, from the plane root, start a standalone investigation with `cpd start "Which readiness checks does this plane run?"`. Use `cpd status` to list investigation runs and `cpd resume` to continue an interrupted one.
 
-For installation and recovery steps, see the [creation guide](creating-a-control-plane.md).
+See the [checkpoint workflow diagram](docs/README.md) or follow the [creation and recovery guide](creating-a-control-plane.md).
 
 ## Add a submodule
 

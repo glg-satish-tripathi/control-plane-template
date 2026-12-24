@@ -1,6 +1,9 @@
 # Create a control plane with cpt
 
-Run `cpt` once to create a project folder in an existing Git repository. It installs the shared Pi Durable command and enables automatic checkpoints in the new plane. For a plane that already has the Durable extension, go straight to [Start Pi](#start-pi).
+- **`cpt` (Control Plane Template)** is the setup script. Run it from the workspace to create a plane in an existing Git repository. It installs the shared Durable dependencies and enables automatic checkpoints in Pi.
+- **`cpd` (Control Plane Durable)** is the optional shell command for standalone, read-only investigations. From the plane root, use `cpd start` with a question, `cpd status` to check progress, and `cpd resume` to continue an interrupted run.
+
+For everyday work in an existing plane, [start Pi](#start-pi) and enter your task. Pi saves checkpoints automatically. Type `/cpd-continue` at the Pi prompt when you want to continue from a checkpoint with fresh context.
 
 ## Create the plane
 
@@ -15,9 +18,9 @@ The dry run prints the destination, parent repository, and Durable package path.
 
 During creation, `cpt`:
 
-1. Runs `npm install` followed by `npm link` in **`control-plane-template/optional/durable/`**. The link makes `cpd` available to planes using the same Node installation. If npm fails here, fix the error and rerun the creation command.
+1. Runs `npm install` in **`control-plane-template/optional/durable/`**. If npm fails here, fix the error and rerun the creation command.
 2. Copies the base files from the template’s committed revision into the destination. Commit base-template edits locally before generating a plane that needs them.
-3. Sets the project titles in `AGENTS.md` and `README.md`, installs `.pi/extensions/control-plane-durable.ts` from the template checkout, and runs `scripts/is-it-ready.bash`.
+3. Sets the project titles in `AGENTS.md` and `README.md`, creates a relative symlink in `.pi/extensions/` to the Durable extension in the template checkout, and runs `scripts/is-it-ready.bash`.
 
 ## Start Pi
 
@@ -47,24 +50,29 @@ At **50% context usage or higher**, interactive Pi offers to continue in a fresh
 
 Routine continuation needs no run ID or manual handoff file. For Loopcraft delivery work, `work.md` still holds the agreed scope, approvals, and verification. Check the original approval before resuming an action that requires it.
 
-## Run a separate investigation from the shell
+## Using the plane on another machine
 
-For a standalone read-only investigation, use the linked CLI **from the plane root in your terminal**:
+Keep the template checkout in the same location relative to the plane so its extension symlink resolves. From the workspace containing the template, install the shared dependencies:
+
+```bash
+(cd control-plane-template/optional/durable && npm install)
+```
+
+Then start Pi in the plane. If the layout changes, update the plane's `.pi/extensions/control-plane-durable.ts` symlink to point to the same file in the relocated template. Restart Pi or use `/reload` after restoring the extension.
+
+## Optional shell command for standalone investigations
+
+To make `cpd` available on your shell’s PATH, run this once from the workspace after the shared dependencies have been installed:
+
+```bash
+(cd control-plane-template/optional/durable && npm link)
+```
+
+From the **plane root**, you can then run:
 
 ```bash
 cpd start "Which readiness checks does this plane run?"
 cpd status
 ```
 
-Use `cpd resume` for an interrupted CLI investigation. Interactive Pi sessions use `/cpd-continue` for checkpoint recovery.
-
-## Restore the shared command
-
-If `command -v cpd` returns nothing on another machine or after switching Node versions, run this **from the workspace directory containing the template checkout**:
-
-```bash
-(cd control-plane-template/optional/durable && npm install && npm link)
-command -v cpd
-```
-
-Return to your plane and start Pi, or enter `/reload` in the open Pi session.
+Use `cpd resume` for an interrupted CLI investigation. Checkpointing and `/cpd-continue` inside Pi work with the default `cpt` setup.
